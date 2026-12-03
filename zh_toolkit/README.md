@@ -83,10 +83,10 @@ emu/shot.sh out.gba "wait 600; press START 5; wait 200; shot a"
 - 字体美化：现在是 Unifont 的 1bit 点阵，字小的话可以换更好的 12/16px 像素字体。
 - UTF-8 路线（`DrawUTF8` 补丁）未接入。
 
-## FE8U 整本进度（本分支）
-- 字库改为 12px 点阵（WenQuanYi Zen Hei Sharp，`--size 12 --width 12 --dy 1`），对话气泡一行约 14–15 个汉字。
-- `scripts/tr_tool.py`：翻译辅助（`show` 显示条目及控制码，`apply` 校验片段数并按原文控制码模板重建）。
-- `translations/fe8u/*.txt`：人工翻译的 418 条（剧情/教程 147 + 菜单/系统 270 等），只含中文，格式 `#id 片段 ¶ 片段…`。
-- 另外 2844 条是用 `scripts/port_zh.py`/`port_blocks.py` 从已汉化的 FE8J 对位移植（仅 FE8U 这一次借用，通用流程不依赖）；该数据含原作文本，未提交。
+## 翻译步骤（通用流程，不依赖任何现成汉化版）
+- `scripts/tr_tool.py`：翻译辅助。`show` 显示条目及控制码，`apply` 校验片段数并按原文控制码模板重建。
+- `scripts/glossary_extract.py`：从 ROM 的人物、兵种、道具表抽术语表。
+- 译文只能从原文逐条翻；本仓库不含、也不提供任何“从现成汉化版移植”的步骤。
+- `translations/fe8u/*.txt`：FE8U 已人工翻译的 418 条（只含中文），其余尚未翻译。
 - 构建：`scripts/build_fe8u.sh merged.jsonl out.gba`；模拟器验证：`emu/story.sh ROM 400`。
-- 已知未做：开场黑屏序章文字（不在文本表内）、标题/章节标题等图片文字、ROM 内嵌 C 字符串。
+- 已知未做：开场黑屏序章文字（不在文本表内）、图片文字、ROM 内嵌 C 字符串。
