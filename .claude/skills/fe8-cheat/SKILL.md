@@ -26,7 +26,7 @@ Unit struct offsets: `+0x00` char-data ptr, `+0x04` class ptr, `+0x08` level, `+
 Do not write the level byte directly: stats will not grow. A level-up fires at EXP >= 100.
 
 "Slot 1" is party order, not a fixed character. In the prologue slot 1 is Seth and slot 2 is Eirika.
-EVA/EXP of empty slots reads as 0; writing EXP to an empty slot is harmless.
+Empty slots read as level 0. The constant EXP write also hits empty slots; no side effect was observed in test runs, but this was not exhaustively checked.
 
 ## Code format
 
