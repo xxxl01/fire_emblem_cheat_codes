@@ -543,7 +543,8 @@ def build_rom(rom_path, rows, out_path, config, tbl_path=None, font_cfg=None, lo
     log("[4/5] fonts")
     if enc:
         fc = font_cfg or {}
-        rend = GlyphRenderer(fc.get("path"), fc.get("size", 16), fc.get("index", 0), fc.get("dx", 0), fc.get("dy", 0))
+        rend = GlyphRenderer(fc.get("path"), fc.get("size", 16), fc.get("index", 0), fc.get("dx", 0), fc.get("dy", 0),
+                             width=fc.get("width", 16))
         need = sorted(enc.items(), key=lambda kv: kv[1])
         for name, top in (("serif", rom.g["font_serif"]), ("item", rom.g["font_item"])):
             added = skipped = 0
@@ -564,7 +565,7 @@ def build_rom(rom_path, rows, out_path, config, tbl_path=None, font_cfg=None, lo
 
 def cmd_build(a):
     rows = load_jsonl(a.text)
-    fc = dict(path=a.font, size=a.size, index=a.font_index, dx=a.dx, dy=a.dy)
+    fc = dict(path=a.font, size=a.size, index=a.font_index, dx=a.dx, dy=a.dy, width=a.width)
     rom, enc, errors = build_rom(a.rom, rows, a.out, a.config, a.tbl, fc)
     for tid, msg in errors:
         print("  ! text 0x%04X: %s" % (tid, msg))
@@ -618,6 +619,7 @@ def main():
     p.add_argument("--font", default="/usr/share/fonts/opentype/unifont/unifont.otf")
     p.add_argument("--size", type=int, default=16); p.add_argument("--font-index", type=int, default=0)
     p.add_argument("--dx", type=int, default=0); p.add_argument("--dy", type=int, default=0)
+    p.add_argument("--width", type=int, default=16, help="glyph advance in px (12 suits 12px fonts; text lines are laid out in this width)")
     p.set_defaults(f=cmd_build)
     p = sp.add_parser("check"); p.add_argument("rom_out"); p.add_argument("text")
     p.add_argument("--tbl", required=True); p.add_argument("--max-width", type=int, default=200)
