@@ -1,0 +1,9 @@
+cheats = 2
+
+cheat0_desc = "队伍第1位 经验锁99 (下次得到经验就升级)"
+cheat0_code = "0202BE55 00000063"
+cheat0_enable = false
+
+cheat1_desc = "队伍第2位 经验锁99 (序章为艾克雷西亚)"
+cheat1_code = "0202BE9D 00000063"
+cheat1_enable = false
