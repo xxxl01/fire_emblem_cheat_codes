@@ -84,9 +84,21 @@ emu/shot.sh out.gba "wait 600; press START 5; wait 200; shot a"
 - UTF-8 路线（`DrawUTF8` 补丁）未接入。
 
 ## 翻译步骤（通用流程，不依赖任何现成汉化版）
-- `scripts/tr_tool.py`：翻译辅助。`show` 显示条目及控制码，`apply` 校验片段数并按原文控制码模板重建。
-- `scripts/glossary_extract.py`：从 ROM 的人物、兵种、道具表抽术语表。
-- 译文只能从原文逐条翻；本仓库不含、也不提供任何“从现成汉化版移植”的步骤。
-- `translations/fe8u/*.txt`：FE8U 已人工翻译的 418 条（只含中文），其余尚未翻译。
+译文只能从原文逐条翻。多个会话/模型协作时，所有状态都在文件里，用 `scripts/trk.py`：
+
+```bash
+SRC=work/src.jsonl; DIR=work/accepted; OUT=work/batches      # SRC 来自 fegba.py export
+python3 -I scripts/trk.py status $SRC $DIR                    # 总数 / 已完成 / 剩余
+python3 -I scripts/trk.py batch  $SRC $DIR $OUT --size 25 --count 4   # 生成 OUT/batch_0001.prompt.md ...
+#  把一个 batch_XXXX.prompt.md 整个交给翻译模型，把它的回复存成 reply.txt
+python3 -I scripts/trk.py accept $SRC $DIR reply.txt          # 校验：通过的入库，不通过的写到 reply.txt.rej
+python3 -I scripts/trk.py merge  $SRC $DIR work/merged.jsonl  # 合并，再交给 fegba.py build
+```
+
+- `TRANSLATE.md`：给翻译模型的说明（输入输出格式、规则、示例），每个 batch 文件里已自带。
+- `glossary/fe8u.tsv`：术语表（FE8U 用；换改版需重建，可用 `scripts/glossary_extract.py` 从 ROM 的人物/兵种/道具表先抽英文名）。
+- 校验项：片段数必须与原文一致、内嵌红字标记数量/种类一致、不得出现 `@XXXX`/`⟨⟩`、不得原样抄原文。控制码、换行、翻页由 `tr_tool.py` 按原文模板自动补回。
+- 被 `.rej` 退回的条目，把 `.rej` 里的内容连同 `TRANSLATE.md` 重新交给模型即可。
+- `translations/fe8u/*.txt`：FE8U 已人工翻译的 418 条（只含中文）。把它们复制到 `$DIR` 即算已完成。
 - 构建：`scripts/build_fe8u.sh merged.jsonl out.gba`；模拟器验证：`emu/story.sh ROM 400`。
 - 已知未做：开场黑屏序章文字（不在文本表内）、图片文字、ROM 内嵌 C 字符串。
